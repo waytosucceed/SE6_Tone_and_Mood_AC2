@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    <title>Tone and Mood and how they affect text</title>
+    <link rel="icon" type="image/x-icon" href="./assets/Logo_last.png" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: url("assets/Backgrounds.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            object-fit: cover;
+            min-height: 100vh;
+        }
+
+        #heading {
+            text-align: center;
+            background-color: whitesmoke;
+            padding: 10px 20px;
+            margin: 10px auto;
+            color: black;
+            font-size: 2em;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            width: fit-content;
+            border-radius: 10px;
+        }
+
+        .activity {
+            margin: 20px auto;
+            padding: 0 2%;
+            display: flex;
+            gap: 2%;
+            align-items: flex-start;
+        }
+
+        /* Question Buttons Sidebar - 6% */
+        .sidebar {
+            width: 100px;
+            height: fit-content;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .questionButtons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        
+       .qBtn {
+            padding: 12% 9%;
+            border: none;
+            border-radius: 10px;
+            background-color: #f5f5f5; /* Grayish white background */
+            color: black;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 85%;
+            text-align: center;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8); /* Dark shadow bottom right */
+            position: relative;
+        }
+
+        .qBtn:hover {
+            background-color: #e8e8e8;
+            transform: translateY(-1px);
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .qBtn.active {
+            background-color: #f5f5f5;
+            box-shadow: none; /* Remove shadow when active */
+            border: 3px solid #000; /* Dark black outline */
+            transform: translateY(2px); /* Pressed effect */
+        }
+
+        .qBtn:active {
+            box-shadow: none;
+            border: 3px solid #000;
+            transform: translateY(2px);
+        }
+
+        /* Story Section - 45% */
+        .storySection {
+            flex: 0 0 40%;
+            background: white;
+            border-radius: 20px;
+            padding: 15px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-height: 70vh;
+            min-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .storyContent {
+            font-size: 1.2em;
+           
+            color: #333;
+        }
+
+        .storyContent p {
+            margin-bottom: 15px;
+        }
+
+        .storyContent strong {
+            color: #667eea;
+        }
+
+        /* Question Section - 45% */
+        .questionSection {
+            flex: 0 0 50%;
+            display: flex;
+            flex-direction: column;
+           
+        }
+
+        .questionContainer {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+             max-height: 70vh;
+            min-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .questionText {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+            color: #333;
+            line-height: 1.4;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .optionGrid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        .optionBtn {
+            padding: 15px 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            text-align: center;
+            position: relative;
+        }
+
+        .optionBtn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .optionBtn.correct {
+            background: #d4edda;
+            border-color: #4CAF50;
+            color: #155724;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .optionBtn.incorrect {
+            background: #f8d7da;
+            border-color: #f44336;
+            color: #721c24;
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .feedbackSection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .feedbackText {
+            font-size: 1.2em;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .nextBtn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .finalScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 20px;
+            color: white;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        /* Scrollbar styling */
+        .storySection::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* Question Container Scrollbar styling */
+        .questionContainer::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+        /* Final full screen mode */
+.fullscreen-final .sidebar,
+.fullscreen-final .storySection {
+    display: none !important;
+}
+
+.fullscreen-final .questionSection {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+.fullscreen-final .questionContainer {
+    max-height: none;
+    height: 70vh;
+}
+
+
+        /* Responsive design */
+        
+    </style>
+</head>
+
+<body>
+    <audio id="cheers">
+      <source src="./assets/cheers.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="points-sound" src="./assets/points.mp3"></audio>
+    <audio id="fail" src="./assets/fail.mp3"></audio>
+    <div class="header" style="
+      width: auto;
+      box-shadow: 5px 5px 10px rgb(0, 0, 0);
+      padding-bottom: 10px;
+      background-color: white;
+    ">
+        <img src="./assets/Logo.png" width="5%" style="float: left; margin-top: 25px; text-align: left"
+            class="img-responsive" />
+        <span>
+            <img src="./assets/header.png" width="30%" height="" class="img-responsive" style="text-align: left" />
+        </span>
+    </div>
+    <div>
+        <p id="heading">Tone and Mood and how they affect text</p>
+    </div>
+
+    <div class="activity">
+        <!-- Left Sidebar - Question Buttons (6%) -->
+        <div class="sidebar">
+            <div class="questionButtons" id="questionButtons"></div>
+        </div>
+
+        <!-- Middle - Story Section (45%) -->
+        <div class="storySection">
+            <div class="storyContent" id="storyContent"></div>
+        </div>
+
+        <!-- Right - Question Section (45%) -->
+        <div class="questionSection">
+            <div class="questionContainer">
+                <div id="questionContent" class="questionContent"></div>
+
+                <div class="finalScreen" id="finalScreen" style="display:none;">
+                    <div>
+                        <h2>🎉 Well Done!</h2>
+                        <p>You've completed all questions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        let selectedAnswer = null;
+        let data = [
+{
+"questionNo": "Q1",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question": "Read the <b>last 2 sentences from passage 1</b>:<br><u>It was a comfortable enough room … out pale and undisturbed.</u><br><b>Which tone does the writer use here</b>?",
+"options":[
+"Urgent — the writer creates a pressing sense that something must happen soon",
+"Humorous — the writer uses playful language to amuse the reader",
+"Subdued and quietly melancholic — the writer describes the scene with a still, muted sense of unease",
+"Admiring — the writer expresses genuine wonder at the beauty of the room and garden"
+],
+"correct":2
+},
+
+{
+"questionNo":"Q2",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Read the <b>last 5 sentences from passage 3</b>:<br><u>Her voice remained level and composed....think about it.</u>\"<br><b>Which tone does the writer use in Vera's voice here</b>?",
+"options":[
+"Sympathetic — Vera speaks with deep sadness and genuine concern for her aunt",
+"Detached and unsettling — Vera describes a disturbing situation with an unnervingly calm composure",
+"Critical — Vera is openly judgmental about her aunt's behaviour",
+"Nostalgic — Vera speaks with a warm, bittersweet longing for the people who were lost"
+],
+"correct":1
+},
+
+{
+"questionNo":"Q3",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Read the <b>first 5 sentences of passage 6</b>:<br><u>In the gathering dusk, three figures.... beyond explanation.</u><br><b>What mood does this passage create in us (the reader)?</b>",
+"options":[
+"Peaceful — the image of figures crossing a lawn at dusk feels calm and reassuring",
+"Nostalgic — the scene brings a warm sense of something returning after a long absence",
+"Tense and unsettling — the gathering darkness and Framton's irrational fear create a feeling of dread",
+"Joyful — the return of the figures and the dog creates a sense of happy reunion"
+],
+"correct":2
+},
+
+{
+"questionNo":"Q4",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Read Passage 4 and answer the question:<br><b>What mood does this passage create in us (the reader)</b>?",
+"options":[
+"Melancholic — the reader feels a deep sadness for Mrs. Sappleton's grief",
+"Unsettling and uneasy — the window and Mrs. Sappleton's distracted gaze make the reader feel that something is quietly wrong",
+"Mysterious and exciting — the reader feels curious and eager to find out what will happen next",
+"Humorous — the situation of a nervous man sitting with a distracted woman feels comic"
+],
+"correct":1
+},
+
+{
+"questionNo":"Q5",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Passage 3 has a <b><u>detached and composed tone</b></u>. How does the writer create it?",
+"options":[
+"By using emotional, grief-filled language that shows how deeply Vera feels the loss",
+"By having Vera deliver shocking information in a calm, quiet voice with deliberate pauses, making her composure itself feel unsettling",
+"By using humorous comparisons that lighten the weight of what Vera is describing",
+"By describing Vera's physical appearance in detail to show that she is a cold and unfeeling person"
+],
+"correct":1
+},
+
+{
+"questionNo":"Q6",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"<b><u>Passage 5 creates an uneasy mood</b></u>. How does the writer create it?",
+"options":[
+"By using dark, frightening imagery that makes the reader feel directly threatened",
+"By placing Framton's growing discomfort alongside Mrs Sappleton's cheerful, oblivious chatter, creating an uneasy gap between the two",
+"By describing the room in detail to show how cold and unwelcoming it feels",
+"By having Framton shout and panic, transferring his fear directly to the reader"
+],
+"correct":1
+},
+
+{
+"questionNo":"Q7",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Three of the following passages carry the same tone. One carries a different tone. <b><u>Identify the odd one out.</u></n>",
+"options":[
+"\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful muddy out there.\"",
+"The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed.",
+"It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. The October afternoon stretched out pale and undisturbed.",
+"Something cold and irrational moved through him — a feeling beyond logic, beyond explanation."
+],
+"correct":0
+},
+
+{
+"questionNo":"Q8",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Three of the following passages create the same mood in the reader. One creates a different mood. <u><b>Identify the odd one out.</u></b>",
+"options":[
+"Her voice remained level and composed. \"The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\"",
+"He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.",
+"\"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly.",
+"In the gathering dusk, three figures were crossing the lawn, moving toward the house. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation."
+],
+"correct":2
+},
+
+{
+"questionNo":"Q9",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Read the following passage and then evaluate both statements:<br><u>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing.</u><br><b>Statement I:</b> <i>The tone of this passage is anxious and helpless — the writer's attitude toward Framton in this moment is one of quiet sympathy for his discomfort.</i><br><b>Statement II:</b> <i>The mood this passage creates in us is one of calm detachment — we feel removed from Framton's experience and unaffected by it.</i>",
+"options":[
+"Both statements are correct",
+"Only Statement I is correct",
+"Only Statement II is correct",
+"Both statements are incorrect"
+],
+"correct":1
+},
+
+{
+"questionNo":"Q10",
+"story": "<b>The Open Window (Adapted From Saki)</b><br><br><b>Passage 1</b><br>Framton Nuttel had come to the countryside on a doctor's orders. His nerves, the doctor had said, needed complete rest, and so here he was — a stranger in a quiet village, clutching a handful of introductory letters from his sister and dreading the obligation of small talk. He had been shown into a drawing room to wait. It was a comfortable enough room, with the kind of stillness that settles over places where nothing has happened for a long time. A large French window stood open to the garden, and beyond it, the October afternoon stretched out pale and undisturbed.<br><br><b>Passage 2</b><br>The niece came in first. She was a self-possessed young woman of fifteen, and she settled into the chair opposite Framton with the air of someone entirely at ease with silence. After introducing herself as Vera, she asked whether he knew many people in the area. He confessed he knew practically nobody. His sister had visited the district some years ago and had given him a few letters of introduction — but that was all. \"Then you know almost nothing about my aunt,\" said Vera. \"Or about the window.\" She glanced toward the French window, and something in her expression made Framton follow her gaze.<br><br><b>Passage 3</b><br>\"That window,\" said Vera quietly, \"has been left open every evening for the past three years.\" She paused, as though deciding whether to continue. \"My aunt's husband and her two young brothers went out through that window one October morning to go shooting. They never came back. The bog swallowed them — all three of them — along with their dog. It had been terribly wet that autumn, you see, and the ground was treacherous.\" Her voice remained level and composed. \"My aunt still believes they will come back. She keeps the window open every evening until dark, waiting. The doctors say it is how she copes. But it is rather awful, if you think about it.\"<br><br><b>Passage 4</b><br>Framton felt a chill settle over him that had nothing to do with the temperature of the room. He searched for something appropriate to say and found nothing. The open window seemed to him now like something far less innocent than a view of a garden — it was a wound, left deliberately unhealed. Before he could collect himself, the door opened, and Mrs Sappleton swept in, bright and apologetic for keeping him waiting. She was the kind of woman who filled a room effortlessly, and she spoke with warm, easy energy. But her eyes, Framton noticed, kept drifting past him toward the window.<br><br><b>Passage 5</b><br>\"I hope you don't mind the open window,\" she said cheerfully. \"My husband and brothers will be back from shooting directly, and they always come in this way. They'll be absolutely covered in mud, as usual.\" She laughed lightly and continued talking — about the shooting, about the likelihood of good weather, about nothing in particular. Framton listened with a growing, uncomfortable feeling. The woman was either in the grip of some terrible delusion, or Vera had told him something she ought not to have shared. He was not sure which possibility disturbed him more.<br><br><b>Passage 6</b><br>And then Vera's voice cut through the conversation, low and sudden. \"Here they are at last.\" Framton turned toward the window. In the gathering dusk, three figures were crossing the lawn, moving toward the house. Behind them trotted a dog. One of the men was singing quietly to himself. Framton rose slowly from his chair. Something cold and irrational moved through him — a feeling beyond logic, beyond explanation. He grabbed his hat and walking stick. He did not say goodbye. He walked quickly through the hallway, out of the front door, and down the lane, breaking eventually into something close to a run.<br><br><b>Passage 7</b><br>\"Here we are, my dear,\" called her husband as he came through the window, stamping the mud from his boots. \"Dreadful, muddy out there. Who was that man bolting down the road as if he'd seen a ghost?\" Mrs Sappleton turned to her niece with a puzzled expression. \"A most extraordinary man,\" said Vera, with a thoughtful shake of her head. \"He had a terrible fear of dogs. He was once chased into a cemetery and had to spend the night there, surrounded by freshly dug graves.\" She paused delicately. \"He told me himself — dreadfully sad case.\" Romance at short notice, said those who knew Vera well, was her speciality.",
+"question":"Read the following passage and then evaluate both statements:<br><u>\"Romance at short notice,\" said those who knew Vera well, \"was her speciality.\"</u><br><b>Statement I:</b> <i>The tone of this final line is dry and quietly amused — the writer's attitude toward Vera is one of wry, knowing admiration for her talent for deception.</i><br><b>Statement II:</b> <i>The mood this line creates in the reader (us) is one of lingering dread — we finish the story feeling disturbed by how easily Vera manipulated everyone around her.</i>",
+"options":[
+"Both statements are correct",
+"Only Statement I is correct",
+"Only Statement II is correct",
+"Both statements are incorrect"
+],
+"correct":1
+}
+]
+
+        window.onload = () => {
+            renderButtons();
+            renderStory();
+            renderQuestion();
+        };
+
+        function renderButtons() {
+            const container = document.getElementById('questionButtons');
+            container.innerHTML = '';
+            data.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = item.questionNo;
+                btn.className = 'qBtn' + (index === currentIndex ? ' active' : '');
+                btn.onclick = () => {
+                    currentIndex = index;
+                    selectedAnswer = null;
+                    renderStory();
+                    renderQuestion();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStory() {
+            const storyContent = document.getElementById('storyContent');
+            const q = data[currentIndex];
+            
+            if (q.story && Array.isArray(q.story)) {
+                storyContent.innerHTML = q.story.join('');
+            } else if (q.story) {
+                storyContent.innerHTML = q.story;
+            } else {
+                storyContent.innerHTML = '<p>No story content available.</p>';
+            }
+        }
+
+        function renderQuestion() {
+            const questionContent = document.getElementById('questionContent');
+            const finalScreen = document.getElementById('finalScreen');
+
+            if (currentIndex >= data.length) {
+    questionContent.style.display = 'none';
+    finalScreen.style.display = 'flex';
+
+    // Enable full screen final view
+    document.querySelector('.activity').classList.add('fullscreen-final');
+
+    return;
+}
+
+
+            const q = data[currentIndex];
+            let html = '';
+
+            html += `<h3 class='questionText'>${q.question}</h3>`;
+            html += `<div class="optionGrid">`;
+            
+            q.options.forEach((opt, idx) => {
+                html += `<button class="optionBtn" onclick="handleOptionClick(${idx})">${opt}</button>`;
+            });
+
+            html += `</div>`;
+            html += `<div class="feedbackSection">
+                        <p class="feedbackText" id="feedbackText"></p>
+                        <button class="nextBtn" id="nextBtn" style="display:none;" onclick="handleNext()">Next</button>
+                     </div>`;
+
+            questionContent.innerHTML = html;
+            questionContent.style.display = 'block';
+            finalScreen.style.display = 'none';
+            renderButtons();
+        }
+
+        function handleOptionClick(index) {
+                        const pointSound = document.getElementById("points-sound");
+        const failSound = document.getElementById("fail");
+            if (selectedAnswer !== null) return;
+
+            selectedAnswer = index;
+            const q = data[currentIndex];
+            const feedback = document.getElementById('feedbackText');
+            const nextBtn = document.getElementById('nextBtn');
+            const optionBtns = document.querySelectorAll('.optionBtn');
+
+            optionBtns.forEach((btn) => {
+                btn.style.pointerEvents = 'none';
+            });
+
+            if (index === q.correct) {
+                pointSound.currentTime = 0;
+                pointSound.play();
+                optionBtns[index].classList.add('correct');
+                feedback.innerHTML = `<span class='emoji'>✅</span> Correct! Great job!`;
+                feedback.style.color = '#4CAF50';
+                nextBtn.innerText = currentIndex + 1 < data.length ? 'Next' : 'Finish';
+                nextBtn.style.display = 'block';
+            } else {
+                 failSound.currentTime = 0;
+                failSound.play();
+                optionBtns[index].classList.add('incorrect');
+                feedback.innerHTML = `<span class='emoji'>❌</span> Try again!`;
+                feedback.style.color = '#f44336';
+
+                optionBtns.forEach((btn, idx) => {
+                    if (idx !== index) {
+                        btn.style.pointerEvents = 'auto';
+                    }
+                });
+                selectedAnswer = null;
+            }
+        }
+
+        function handleNext() {
+            if (currentIndex + 1 < data.length) {
+                currentIndex++;
+                selectedAnswer = null;
+                renderStory();
+                renderQuestion();
+            } else {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+    </script>
+</body>
+
+</html>
